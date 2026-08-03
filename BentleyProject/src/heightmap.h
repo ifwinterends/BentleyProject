@@ -4,9 +4,11 @@
 #include <string>
 #include <vector>
 
-namespace terrain {
+namespace terrain
+{
 
-class HeightMap {
+class HeightMap
+{
 public:
     static constexpr int kWidth = 512;
     static constexpr int kHeight = 512;
@@ -22,8 +24,15 @@ public:
     // in-bounds coordinates: 0 <= x < kWidth, 0 <= y < kHeight.
     double heightMeters(int x, int y) const;
 
-    int width() const { return kWidth; }
-    int height() const { return kHeight; }
+    int width() const
+    {
+        return kWidth;
+    }
+
+    int height() const
+    {
+        return kHeight;
+    }
 
 private:
     std::vector<std::uint8_t> data_;

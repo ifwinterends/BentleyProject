@@ -5,9 +5,11 @@
 #include <limits>
 #include <stdexcept>
 
-namespace terrain {
+namespace terrain
+{
 
-namespace {
+namespace
+{
 constexpr double kEps = 1e-9;
 constexpr double kInf = std::numeric_limits<double>::infinity();
 
@@ -22,7 +24,8 @@ constexpr int kMinCrossingsPadding = 4;  // headroom for very short/sub-cell seg
 constexpr int kSafetyMargin = 16;        // flat extra buffer on top of the above
 }  // namespace
 
-std::vector<double> findCrossings(Point2 a, Point2 b) {
+std::vector<double> findCrossings(Point2 a, Point2 b)
+{
     const double startX = a.x, startY = a.y, endX = b.x, endY = b.y;
 
     std::vector<double> crossings{0.0, 1.0};
@@ -30,7 +33,8 @@ std::vector<double> findCrossings(Point2 a, Point2 b) {
     const double deltaX = endX - startX;
     const double deltaY = endY - startY;
 
-    if (std::fabs(deltaX) < kEps && std::fabs(deltaY) < kEps) {
+    if (std::fabs(deltaX) < kEps && std::fabs(deltaY) < kEps)
+    {
         return crossings;  // A == B, nothing to walk
     }
 
@@ -46,7 +50,8 @@ std::vector<double> findCrossings(Point2 a, Point2 b) {
                           kSafetyMargin;
 
     int guard = 0;
-    for (; guard < maxSteps && t < 1.0 - kEps; ++guard) {
+    for (; guard < maxSteps && t < 1.0 - kEps; ++guard)
+    {
         double tNextX = kInf;
         if (stepX > 0) tNextX = ((cellX + 1) - startX) / deltaX;
         else if (stepX < 0) tNextX = (cellX - startX) / deltaX;
@@ -60,14 +65,17 @@ std::vector<double> findCrossings(Point2 a, Point2 b) {
         // This cell's diagonal runs bottom-left -> top-right, i.e. it lies on
         // x + y = cellX + cellY + 1. Skip when the path is parallel to that
         // family (deltaX == -deltaY, including deltaX=deltaY=0).
-        if (std::fabs(deltaX + deltaY) > kEps) {
+        if (std::fabs(deltaX + deltaY) > kEps)
+        {
             const double tDiag = ((cellX + cellY + 1) - (startX + startY)) / (deltaX + deltaY);
-            if (tDiag > t + kEps && tDiag < tExit - kEps) {
+            if (tDiag > t + kEps && tDiag < tExit - kEps)
+            {
                 crossings.push_back(tDiag);
             }
         }
 
-        if (tExit >= 1.0 - kEps) {
+        if (tExit >= 1.0 - kEps)
+        {
             break;
         }
 
@@ -86,19 +94,24 @@ std::vector<double> findCrossings(Point2 a, Point2 b) {
     // to advance t (an epsilon comparison didn't trigger as expected). That
     // means the walk is stuck, not just slow, so fail loudly instead of
     // silently returning a truncated (and wrong) crossing list.
-    if (guard >= maxSteps) {
+    if (guard >= maxSteps)
+    {
         throw std::logic_error("findCrossings: exceeded max iteration bound without completing "
                                 "the walk; an epsilon comparison failed to make progress");
     }
 
     std::sort(crossings.begin(), crossings.end());
     crossings.erase(std::unique(crossings.begin(), crossings.end(),
-                                 [](double lhs, double rhs) { return std::fabs(lhs - rhs) < kEps; }),
+                                 [](double lhs, double rhs)
+                                 {
+                                     return std::fabs(lhs - rhs) < kEps;
+                                 }),
                      crossings.end());
     return crossings;
 }
 
-double planeZ(Point3 vertex0, Point3 vertex1, Point3 vertex2, Point2 queryPoint) {
+double planeZ(Point3 vertex0, Point3 vertex1, Point3 vertex2, Point2 queryPoint)
+{
     const double denominator = (vertex1.y - vertex2.y) * (vertex0.x - vertex2.x) +
                                 (vertex2.x - vertex1.x) * (vertex0.y - vertex2.y);
     const double weight0 = ((vertex1.y - vertex2.y) * (queryPoint.x - vertex2.x) +
@@ -111,7 +124,8 @@ double planeZ(Point3 vertex0, Point3 vertex1, Point3 vertex2, Point2 queryPoint)
     return weight0 * vertex0.z + weight1 * vertex1.z + weight2 * vertex2.z;
 }
 
-double cellHeightAt(Point2 p, int gridWidth, int gridHeight, const HeightFn& heightAt) {
+double cellHeightAt(Point2 p, int gridWidth, int gridHeight, const HeightFn& heightAt)
+{
     const int cellX = std::clamp(static_cast<int>(std::floor(p.x)), 0, gridWidth - 2);
     const int cellY = std::clamp(static_cast<int>(std::floor(p.y)), 0, gridHeight - 2);
 
@@ -136,19 +150,22 @@ double cellHeightAt(Point2 p, int gridWidth, int gridHeight, const HeightFn& hei
     // the bottom-right side (topRight,bottomRight,bottomLeft). Points
     // exactly on the diagonal give the same z from either triangle, since
     // both include the shared topRight-bottomLeft edge.
-    if (localX + localY <= 1.0) {
+    if (localX + localY <= 1.0)
+    {
         return planeZ(topLeft, topRight, bottomLeft, p);
     }
     return planeZ(topRight, bottomRight, bottomLeft, p);
 }
 
 double surfaceDistance(Point2 a, Point2 b, int gridWidth, int gridHeight, const HeightFn& heightAt,
-                        double horizontalScaleMeters) {
+                        double horizontalScaleMeters)
+{
     const std::vector<double> crossings = findCrossings(a, b);
     const double pathDeltaX = b.x - a.x;
     const double pathDeltaY = b.y - a.y;
 
-    auto worldPoint = [&](double t) -> Point3 {
+    auto worldPoint = [&](double t) -> Point3
+    {
         const double x = a.x + t * pathDeltaX;
         const double y = a.y + t * pathDeltaY;
         const double z = cellHeightAt({x, y}, gridWidth, gridHeight, heightAt);
@@ -162,7 +179,8 @@ double surfaceDistance(Point2 a, Point2 b, int gridWidth, int gridHeight, const 
     // interpolate between the same two shared vertices) -- so it's safe to
     // evaluate each piece's endpoints independently rather than tracking
     // triangle identity across pieces.
-    for (size_t i = 1; i < crossings.size(); ++i) {
+    for (size_t i = 1; i < crossings.size(); ++i)
+    {
         const Point3 currentPoint = worldPoint(crossings[i]);
         const double segmentDeltaX = currentPoint.x - previousPoint.x;
         const double segmentDeltaY = currentPoint.y - previousPoint.y;

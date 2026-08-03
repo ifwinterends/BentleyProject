@@ -3,14 +3,17 @@
 #include <functional>
 #include <vector>
 
-namespace terrain {
+namespace terrain
+{
 
-struct Point2 {
+struct Point2
+{
     double x = 0.0;
     double y = 0.0;
 };
 
-struct Point3 {
+struct Point3
+{
     double x = 0.0;
     double y = 0.0;
     double z = 0.0;

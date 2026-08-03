@@ -27,16 +27,20 @@ Mount St. Helens pre- and post-eruption heightmaps and prints the difference.
 ## Project layout
 
 ```
-BentleyProject.cpp        # CLI entry point (main)
-src/heightmap.h/.cpp      # Loads a .data file, exposes height in meters
-src/surface.h/.cpp        # Crossing walk, triangle plane interpolation, surfaceDistance()
-BentleyProject.sln/.vcxproj
+BentleyProject.sln
+BentleyProject/                        # Main app
+  BentleyProject.cpp                   # CLI entry point (main)
+  src/heightmap.h/.cpp                 # Loads a .data file, exposes height in meters
+  src/surface.h/.cpp                   # Crossing walk, triangle plane interpolation, surfaceDistance()
+BentleyProjectTests/                   # Unit tests (see Testing below)
+  main.cpp, test_*.cpp                 # Test runner + one file per source module
 ```
 
 ## Building
 
 **Visual Studio**: open `BentleyProject.sln` and build (Debug or Release,
-x64). The project targets C++17.
+x64). The solution has two projects, both C++17: `BentleyProject` (the CLI)
+and `BentleyProjectTests` (unit tests) -- building the solution builds both.
 
 **Command line** (from a Developer Command Prompt / after running
 `vcvarsall.bat x64`):
@@ -45,8 +49,8 @@ x64). The project targets C++17.
 msbuild BentleyProject.sln /p:Configuration=Release /p:Platform=x64
 ```
 
-The executable is produced at `x64\Release\BentleyProject.exe` (or
-`x64\Debug\...` for a Debug build).
+Executables are produced at `x64\Release\BentleyProject.exe` and
+`x64\Release\BentleyProjectTests.exe` (or `x64\Debug\...` for a Debug build).
 
 ## Running
 
@@ -78,16 +82,30 @@ first two arguments.
 
 ## Testing
 
-Correctness was checked with synthetic-terrain unit tests during development
-(not included in the build, since the project has no test framework wired
-up) covering:
+`BentleyProjectTests` is a real, buildable test target (no external test
+framework -- a small `Check()`/`CheckTs()` helper in `test_util.h` that
+prints PASS/FAIL per case and returns a failure count) covering:
 
-- Flat terrain: surface distance equals `30 * 2D pixel distance`.
-- A hand-computed single-cell diagonal crossing on a known slope.
-- `surfaceDistance(A,B) == surfaceDistance(B,A)`.
-- Surface distance is never less than the flat-terrain lower bound.
-- The `.data` loader round-trips known byte values and rejects files that
-  aren't exactly 512x512 bytes.
+- `findCrossings`: a grid-aligned path, a diagonal-aligned path, a generic
+  multi-cell path, single-cell diagonal crossings, `A == B`, a full-grid
+  (511,511) stress test, and `A->B`/`B->A` symmetry.
+- `planeZ`/`cellHeightAt`: known-slope hand computations, a flat heightmap,
+  a single-vertex "bump" (checking both triangles and continuity across the
+  shared diagonal edge), and the far-boundary clamp.
+- `surfaceDistance`: flat terrain equals `30 * 2D pixel distance`, a
+  hand-computed single-cell diagonal slope, `A->B == B->A` symmetry, and
+  surface distance never falling below the flat-terrain lower bound.
+- `HeightMap`: loads known byte values correctly and rejects files that
+  aren't exactly 512x512 bytes (or don't exist).
+
+Build and run it like any other project in the solution:
+
+```
+BentleyProjectTests.exe
+```
+
+Exits 0 if everything passed, 1 otherwise, with one `PASS`/`FAIL` line per
+check.
 
 ## AI usage disclosure
 

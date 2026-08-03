@@ -2,6 +2,8 @@
 Microsoft Visual Studio Solution File, Format Version 12.00
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "BentleyProject", "BentleyProject\BentleyProject.vcxproj", "{C58A9334-1420-46C7-BCB7-39F7DEC9215C}"
 EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "BentleyProjectTests", "BentleyProjectTests\BentleyProjectTests.vcxproj", "{98EDBBA2-9E9B-4EEA-A18E-B60A941ADE9A}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Win32 = Debug|Win32
@@ -18,5 +20,13 @@ Global
 		{C58A9334-1420-46C7-BCB7-39F7DEC9215C}.Release|Win32.Build.0 = Release|Win32
 		{C58A9334-1420-46C7-BCB7-39F7DEC9215C}.Release|x64.ActiveCfg = Release|x64
 		{C58A9334-1420-46C7-BCB7-39F7DEC9215C}.Release|x64.Build.0 = Release|x64
+		{98EDBBA2-9E9B-4EEA-A18E-B60A941ADE9A}.Debug|Win32.ActiveCfg = Debug|Win32
+		{98EDBBA2-9E9B-4EEA-A18E-B60A941ADE9A}.Debug|Win32.Build.0 = Debug|Win32
+		{98EDBBA2-9E9B-4EEA-A18E-B60A941ADE9A}.Debug|x64.ActiveCfg = Debug|x64
+		{98EDBBA2-9E9B-4EEA-A18E-B60A941ADE9A}.Debug|x64.Build.0 = Debug|x64
+		{98EDBBA2-9E9B-4EEA-A18E-B60A941ADE9A}.Release|Win32.ActiveCfg = Release|Win32
+		{98EDBBA2-9E9B-4EEA-A18E-B60A941ADE9A}.Release|Win32.Build.0 = Release|Win32
+		{98EDBBA2-9E9B-4EEA-A18E-B60A941ADE9A}.Release|x64.ActiveCfg = Release|x64
+		{98EDBBA2-9E9B-4EEA-A18E-B60A941ADE9A}.Release|x64.Build.0 = Release|x64
 	EndGlobalSection
 EndGlobal

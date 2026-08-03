@@ -23,6 +23,13 @@ Mount St. Helens pre- and post-eruption heightmaps and prints the difference.
 - `surfaceDistance()` sums those piece lengths after scaling pixel coordinates
   by the 30 m/pixel horizontal resolution; heights are already in meters
   (`HeightMap::heightMeters` applies the 11 m/height-unit vertical scale).
+- Two overloads: `surfaceDistance(const HeightMap&, Point2 a, Point2 b)`
+  (`src/heightmap.h/.cpp`) is the top-level API -- just a heightmap and the
+  two points, as the assignment describes. It delegates to the generic
+  `surfaceDistance(Point2 a, Point2 b, gridWidth, gridHeight, heightAt,
+  horizontalScaleMeters)` (`src/surface.h/.cpp`), which stays
+  heightmap-agnostic so it can be exercised directly against synthetic
+  terrain in tests.
 
 ## Project layout
 

@@ -1,5 +1,7 @@
 #pragma once
 
+#include "surface.h"
+
 #include <cstdint>
 #include <string>
 #include <vector>
@@ -37,5 +39,14 @@ public:
 private:
     std::vector<std::uint8_t> data_;
 };
+
+// Surface distance (in meters) between two pixel-space points on this
+// heightmap, per the assignment's suggested API -- callers just supply the
+// heightmap and the two points; this derives gridWidth/gridHeight/
+// horizontalScaleMeters from the heightmap itself instead of making the
+// caller pass them. Delegates to the generic surfaceDistance() in
+// surface.h, which stays heightmap-agnostic so it can also be exercised
+// directly against synthetic terrain in tests.
+double surfaceDistance(const HeightMap& heightMap, Point2 a, Point2 b);
 
 }  // namespace terrain

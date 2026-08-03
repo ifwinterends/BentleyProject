@@ -41,4 +41,14 @@ double HeightMap::heightMeters(int x, int y) const
     return kVerticalScaleMeters * static_cast<double>(data_[index]);
 }
 
+double surfaceDistance(const HeightMap& heightMap, Point2 a, Point2 b)
+{
+    auto heightAt = [&heightMap](int x, int y)
+    {
+        return heightMap.heightMeters(x, y);
+    };
+    return surfaceDistance(a, b, heightMap.width(), heightMap.height(), heightAt,
+                            HeightMap::kHorizontalScaleMeters);
+}
+
 }  // namespace terrain

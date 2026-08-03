@@ -67,19 +67,8 @@ int main(int argc, char* argv[])
         pre = HeightMap::load(argv[1]);
         post = HeightMap::load(argv[2]);
 
-        auto preHeightFn = [&pre](int x, int y)
-        {
-            return pre.heightMeters(x, y);
-        };
-        auto postHeightFn = [&post](int x, int y)
-        {
-            return post.heightMeters(x, y);
-        };
-
-        preDist = surfaceDistance({ax, ay}, {bx, by}, HeightMap::kWidth, HeightMap::kHeight,
-                                   preHeightFn, HeightMap::kHorizontalScaleMeters);
-        postDist = surfaceDistance({ax, ay}, {bx, by}, HeightMap::kWidth, HeightMap::kHeight,
-                                    postHeightFn, HeightMap::kHorizontalScaleMeters);
+        preDist = surfaceDistance(pre, {ax, ay}, {bx, by});
+        postDist = surfaceDistance(post, {ax, ay}, {bx, by});
     }
     catch (const std::exception& e)
     {

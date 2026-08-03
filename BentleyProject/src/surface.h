@@ -54,6 +54,12 @@ double cellHeightAt(Point2 p, int gridWidth, int gridHeight, const HeightFn& hei
 // from pixel coordinates a to b. heightAt returns height in meters at each
 // integer grid vertex; horizontalScaleMeters is the meters-per-pixel
 // spacing shared by x and y.
+//
+// This generic form is what makes the algorithm testable against synthetic
+// terrain (see BentleyProjectTests). For the top-level "just a heightmap
+// and two points" API, see the surfaceDistance(const HeightMap&, ...)
+// overload in heightmap.h, which supplies gridWidth/gridHeight/
+// horizontalScaleMeters from the heightmap itself.
 double surfaceDistance(Point2 a, Point2 b, int gridWidth, int gridHeight, const HeightFn& heightAt,
                         double horizontalScaleMeters);
 

@@ -62,9 +62,9 @@ int main(int argc, char* argv[]) {
     auto preHeightFn = [&pre](int x, int y) { return pre.heightMeters(x, y); };
     auto postHeightFn = [&post](int x, int y) { return post.heightMeters(x, y); };
 
-    const double preDist = surfaceDistance(ax, ay, bx, by, HeightMap::kWidth, HeightMap::kHeight,
+    const double preDist = surfaceDistance({ax, ay}, {bx, by}, HeightMap::kWidth, HeightMap::kHeight,
                                             preHeightFn, HeightMap::kHorizontalScaleMeters);
-    const double postDist = surfaceDistance(ax, ay, bx, by, HeightMap::kWidth, HeightMap::kHeight,
+    const double postDist = surfaceDistance({ax, ay}, {bx, by}, HeightMap::kWidth, HeightMap::kHeight,
                                              postHeightFn, HeightMap::kHorizontalScaleMeters);
 
     std::printf("Path: (%.2f, %.2f) -> (%.2f, %.2f)\n", ax, ay, bx, by);

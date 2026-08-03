@@ -51,21 +51,23 @@ int main(int argc, char* argv[]) {
 
     HeightMap pre;
     HeightMap post;
+    double preDist = 0.0;
+    double postDist = 0.0;
     try {
         pre = HeightMap::load(argv[1]);
         post = HeightMap::load(argv[2]);
+
+        auto preHeightFn = [&pre](int x, int y) { return pre.heightMeters(x, y); };
+        auto postHeightFn = [&post](int x, int y) { return post.heightMeters(x, y); };
+
+        preDist = surfaceDistance({ax, ay}, {bx, by}, HeightMap::kWidth, HeightMap::kHeight,
+                                   preHeightFn, HeightMap::kHorizontalScaleMeters);
+        postDist = surfaceDistance({ax, ay}, {bx, by}, HeightMap::kWidth, HeightMap::kHeight,
+                                    postHeightFn, HeightMap::kHorizontalScaleMeters);
     } catch (const std::exception& e) {
         std::fprintf(stderr, "Error: %s\n", e.what());
         return 1;
     }
-
-    auto preHeightFn = [&pre](int x, int y) { return pre.heightMeters(x, y); };
-    auto postHeightFn = [&post](int x, int y) { return post.heightMeters(x, y); };
-
-    const double preDist = surfaceDistance({ax, ay}, {bx, by}, HeightMap::kWidth, HeightMap::kHeight,
-                                            preHeightFn, HeightMap::kHorizontalScaleMeters);
-    const double postDist = surfaceDistance({ax, ay}, {bx, by}, HeightMap::kWidth, HeightMap::kHeight,
-                                             postHeightFn, HeightMap::kHorizontalScaleMeters);
 
     std::printf("Path: (%.2f, %.2f) -> (%.2f, %.2f)\n", ax, ay, bx, by);
     std::printf("Pre-eruption surface distance:  %.3f m\n", preDist);

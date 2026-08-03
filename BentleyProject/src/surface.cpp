@@ -3,12 +3,23 @@
 #include <algorithm>
 #include <cmath>
 #include <limits>
+#include <stdexcept>
 
 namespace terrain {
 
 namespace {
 constexpr double kEps = 1e-9;
 constexpr double kInf = std::numeric_limits<double>::infinity();
+
+// findCrossings walks the segment cell-by-cell, crossing one of three line
+// families per step (vertical grid lines, horizontal grid lines, or the
+// diagonal family). A correct walk crosses each family at most about once
+// per unit of travel along that axis, so the true number of iterations is
+// bounded by a small multiple of the segment's pixel-space length. These
+// three constants build a generous upper bound on that count:
+constexpr int kLineFamilyCount = 3;      // vertical + horizontal + diagonal
+constexpr int kMinCrossingsPadding = 4;  // headroom for very short/sub-cell segments
+constexpr int kSafetyMargin = 16;        // flat extra buffer on top of the above
 }  // namespace
 
 std::vector<double> findCrossings(Point2 a, Point2 b) {
@@ -30,12 +41,12 @@ std::vector<double> findCrossings(Point2 a, Point2 b) {
     int cellY = static_cast<int>(std::floor(startY));
 
     double t = 0.0;
-    // Guard against a runaway loop if a boundary condition is mishandled;
-    // a straight line can cross at most ~3 grid lines per unit step.
-    const int maxSteps =
-        3 * (static_cast<int>(std::fabs(deltaX)) + static_cast<int>(std::fabs(deltaY)) + 4) + 16;
+    const int maxSteps = kLineFamilyCount * (static_cast<int>(std::fabs(deltaX)) +
+                                              static_cast<int>(std::fabs(deltaY)) + kMinCrossingsPadding) +
+                          kSafetyMargin;
 
-    for (int guard = 0; guard < maxSteps && t < 1.0 - kEps; ++guard) {
+    int guard = 0;
+    for (; guard < maxSteps && t < 1.0 - kEps; ++guard) {
         double tNextX = kInf;
         if (stepX > 0) tNextX = ((cellX + 1) - startX) / deltaX;
         else if (stepX < 0) tNextX = (cellX - startX) / deltaX;
@@ -68,6 +79,16 @@ std::vector<double> findCrossings(Point2 a, Point2 b) {
         if (std::fabs(tExit - tNextY) < kEps) cellY += stepY;
 
         t = tExit;
+    }
+
+    // The loop only exits via the "break" above once tExit reaches the end
+    // of the segment; guard only reaches maxSteps if some iteration failed
+    // to advance t (an epsilon comparison didn't trigger as expected). That
+    // means the walk is stuck, not just slow, so fail loudly instead of
+    // silently returning a truncated (and wrong) crossing list.
+    if (guard >= maxSteps) {
+        throw std::logic_error("findCrossings: exceeded max iteration bound without completing "
+                                "the walk; an epsilon comparison failed to make progress");
     }
 
     std::sort(crossings.begin(), crossings.end());

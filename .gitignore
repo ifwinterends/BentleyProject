@@ -1,0 +1,25 @@
+# Visual Studio build output
+x64/
+Debug/
+Release/
+*.obj
+*.pdb
+*.ilk
+*.exe
+*.suo
+*.user
+
+# JetBrains Rider / .idea
+.idea/
+*.iml
+
+# Heightmap data (large binaries, download separately -- see README)
+*.data
+*.png
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Claude Code local tooling config
+.claude/
